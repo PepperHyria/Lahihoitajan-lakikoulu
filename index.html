@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lähihoitajan lakikoulu</title>
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--tx:#1b2a27;--mut:#5d6f6b;--ac:#0f766e;--acbg:#d9f0ec;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--bd:#d8e2df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a18;--card:#18262a;--tx:#e6efed;--mut:#9fb3ae;--ac:#5eead4;--acbg:#16403c;--ok:#86efac;--okbg:#14391f;--bad:#fca5a5;--badbg:#431a1a;--bd:#2b3f3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a18;--card:#18262a;--tx:#e6efed;--mut:#9fb3ae;--ac:#5eead4;--acbg:#16403c;--ok:#86efac;--okbg:#14391f;--bad:#fca5a5;--badbg:#431a1a;--bd:#2b3f3d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px}
+nav{display:flex;gap:6px;margin-bottom:14px}
+nav button,.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
+nav button{flex:1}
+nav button.on,.chip.on{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:5px 11px;font-size:.88rem}
+input[type=search]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;margin-bottom:10px}
+.law{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.law summary{padding:12px 14px;cursor:pointer;font-weight:600;list-style:none}
+.law summary::-webkit-details-marker{display:none}
+.law summary small{display:block;color:var(--mut);font-weight:400}
+.law .body{padding:0 14px 14px}
+.tag{display:inline-block;background:var(--acbg);color:var(--ac);border-radius:6px;padding:1px 8px;font-size:.78rem;margin-top:4px}
+.key{background:var(--acbg);border-radius:8px;padding:8px 10px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.opt{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.fb{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--acbg)}
+.cta{margin-top:12px;padding:10px 18px;border:0;border-radius:10px;background:var(--ac);color:var(--bg);font:inherit;font-weight:600;cursor:pointer}
+.bar{height:8px;background:var(--bd);border-radius:6px;margin-bottom:12px}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .3s}
+.note{color:var(--mut);font-size:.85rem;margin-top:18px}
+.big{font-size:2.2rem;font-weight:700;color:var(--ac)}
+</style>
+</head>
+<body>
+<main>
+<h1>Lähihoitajan lakikoulu</h1>
+<p class="sub">Mitkä lait vaikuttavat työhösi Suomessa? Opettele ja testaa: pankissa 100 kysymystä, joista arvotaan 10.</p>
+<nav>
+<button id="t1" class="on" onclick="tab(1)">Lait</button>
+<button id="t2" onclick="tab(2)">Tietovisa</button>
+</nav>
+<section id="v1">
+<input type="search" id="q" placeholder="Hae lakia tai aihetta…" oninput="renderLaws()">
+<div class="chips" id="chips"></div>
+<div id="laws"></div>
+</section>
+<section id="v2" hidden></section>
+<p class="note">Sisältö on opiskelun tueksi eikä korvaa lakitekstiä. Lait muuttuvat, joten tarkista voimassa oleva sanamuoto osoitteesta finlex.fi ja työpaikan ohjeista.</p>
+</main>
+<script>
+const LAWS=[
+{n:"Laki terveydenhuollon ammattihenkilöistä (559/1994)",a:"Ammatti",s:"Määrittelee ammattioikeudet, nimikesuojan ja ammattihenkilön velvollisuudet. Lähihoitaja on nimikesuojattu ammattihenkilö, jonka Valvira rekisteröi.",k:"Ammattitaitoa on ylläpidettävä ja kehitettävä, ja työtä tehdään koulutuksen ja kokemuksen mukaisissa tehtävissä."},
+{n:"Laki sosiaalihuollon ammattihenkilöistä (817/2015)",a:"Ammatti",s:"Koskee sosiaalihuollon ammattihenkilöitä, kuten vanhus- ja vammaistyötä tekeviä lähihoitajia. Sisältää kelpoisuudet, velvollisuudet ja täydennyskoulutuksen.",k:"Ammattieettiset velvollisuudet ja ammattitaidon ylläpito koskevat myös sosiaalihuollon puolella."},
+{n:"Laki potilaan asemasta ja oikeuksista (785/1992)",a:"Asiakkaan oikeudet",s:"Potilaalla on oikeus hyvään hoitoon, tiedonsaantiin, itsemääräämiseen ja kohteluun, joka ei loukkaa ihmisarvoa.",k:"Hoito vaatii potilaan suostumuksen. Tyytymätön voi tehdä muistutuksen toimintayksikön johtajalle ja kantelun valvontaviranomaiselle."},
+{n:"Laki sosiaalihuollon asiakkaan asemasta ja oikeuksista (812/2000)",a:"Asiakkaan oikeudet",s:"Sosiaalihuollon asiakkaan oikeus hyvään palveluun ja kohteluun, osallisuus sekä oikeus tehdä muistutus.",k:"Asiakkaan mielipide ja toivomukset otetaan huomioon ja hänen itsemääräämisoikeuttaan kunnioitetaan."},
+{n:"Laki sosiaali- ja terveydenhuollon asiakastietojen käsittelystä (784/2021)",a:"Tietosuoja",s:"Säätelee asiakas- ja potilastietojen kirjaamista, katselua ja luovutusta sekä Kanta-palveluja.",k:"Tietoja saa katsoa vain hoito- tai palvelusuhteen perusteella. Katselusta jää lokitieto, jota valvotaan."},
+{n:"EU:n yleinen tietosuoja-asetus (GDPR) ja tietosuojalaki",a:"Tietosuoja",s:"Terveystiedot ovat arkaluonteisia henkilötietoja, ja niiden käsittelyyn on oltava peruste ja tarve.",k:"Älä jaa asiakkaan tietoja some- tai viestisovelluksissa, joita työnantaja ei ole hyväksynyt."},
+{n:"Salassapito ja vaitiolovelvollisuus (mm. rikoslaki)",a:"Tietosuoja",s:"Asiakkaan asiat ovat salassa pidettäviä. Salassapitovelvollisuuden rikkominen voi johtaa rikosvastuuseen.",k:"Vaitiolovelvollisuus jatkuu työsuhteen päättymisen jälkeen."},
+{n:"Sosiaalihuoltolaki (1301/2014)",a:"Palvelut",s:"Perusta sosiaalipalveluille: neuvonta, palvelutarpeen arviointi ja sosiaalihuollon ilmoitusvelvollisuudet.",k:"Ammattihenkilön on ilmoitettava huomaamastaan ilmeisestä avun tarpeesta, kun asiakas ei itse siihen pysty."},
+{n:"Laki ikääntyneen väestön toimintakyvyn tukemisesta ja iäkkäiden sosiaali- ja terveyspalveluista (980/2012, vanhuspalvelulaki)",a:"Palvelut",s:"Takaa iäkkäille laadukkaat palvelut ja velvoittaa palvelutarpeen arviointiin ja palvelusuunnitelmaan.",k:"Palvelutarpeen arviointi aloitetaan viipymättä ja viimeistään seitsemäntenä arkipäivänä yhteydenotosta. Huoli iäkkään palvelutarpeesta on ilmoitettava."},
+{n:"Lastensuojelulaki",a:"Palvelut",s:"Turvaa lapsen oikeuden turvalliseen kasvuun. Sisältää ammattihenkilöiden ilmoitusvelvollisuuden.",k:"Lastensuojelun tarpeesta ilmoitetaan viipymättä, ja velvollisuus on henkilökohtainen eikä vaadi esihenkilön lupaa."},
+{n:"Mielenterveyslaki (1116/1990) ja päihdehuoltolaki (41/1986)",a:"Palvelut",s:"Säätelevät mielenterveys- ja päihdepalveluja sekä tahdosta riippumatonta hoitoa.",k:"Tahdosta riippumaton hoito on poikkeus, ja sen edellytykset ja päätösvalta on tarkasti määritelty."},
+{n:"Vammaispalvelulaki (675/2023)",a:"Palvelut",s:"Vammaisten henkilöiden tarvitsemat palvelut ja tuki. Korvasi aiemmat vammaispalvelulain ja kehitysvammalain pääosin.",k:"Palvelut perustuvat yksilölliseen tarpeeseen, ja asiakkaan osallisuus ja itsemääräämisoikeus ovat keskeisiä."},
+{n:"Lääkelaki (395/1987) ja lääkehoitoa koskevat ohjeet",a:"Hoito",s:"Lääkkeiden käsittely, säilytys ja luovutus. Lähihoitajan lääkehoidon osaaminen varmistetaan työpaikan lääkehoitosuunnitelmassa.",k:"Työnantaja varmistaa osaamisen ja myöntää luvat lääkehoitoon. Älä anna lääkettä, johon sinulla ei ole lupaa."},
+{n:"Tartuntatautilaki (1227/2016)",a:"Hoito",s:"Tartuntatautien torjunta, ilmoitukset ja työntekijän suojaaminen.",k:"Henkilökunnan rokotussuoja ja infektioiden torjuntaohjeet kuuluvat työpaikan velvollisuuksiin."},
+{n:"Työturvallisuuslaki (738/2002)",a:"Työelämä",s:"Työnantaja vastaa työn turvallisuudesta ja terveellisyydestä. Työntekijä noudattaa ohjeita ja ilmoittaa vaaroista.",k:"Työntekijä saa kieltäytyä työstä, josta aiheutuu vakavaa vaaraa hänen hengelleen tai terveydelleen (esim. väkivaltatilanne)."},
+{n:"Työaikalaki (872/2019)",a:"Työelämä",s:"Säätelee työaikaa, lepoaikoja ja vuorotyötä.",k:"Vuorokausilepo on vähintään 11 tuntia ja viikkolepo vähintään 35 tuntia."},
+{n:"Työsopimuslaki (55/2001)",a:"Työelämä",s:"Työsopimuksen ehdot, koeaika, irtisanominen ja työntekijän velvollisuudet.",k:"Työntekijän on noudatettava työnantajan ohjeita, mutta lainvastaista tai vaarallista määräystä ei tarvitse totella."},
+{n:"Laki sosiaali- ja terveydenhuollon valvonnasta (741/2023)",a:"Valvonta",s:"Valvira ja aluehallintovirasto valvovat palveluja. Sisältää omavalvonnan ja ilmoitusvelvollisuuden epäkohdista.",k:"Työntekijän on ilmoitettava havaitsemastaan epäkohdasta tai sen uhasta, ja ilmoittajaa suojataan."}
+];
+const QB=[
+["Kuinka kauan salassapitovelvollisuus on voimassa?",["Vain työsuhteen ajan","Myös työsuhteen päättymisen jälkeen","Vuoden työsuhteen päättymisestä"],1,"Vaitiolovelvollisuus jatkuu työsuhteen jälkeenkin."],
+["Milloin potilaan tietoja saa katsoa?",["Kun on utelias","Kun on hoito- tai palvelusuhde ja tarve","Kun työkaveri pyytää"],1,"Katselu perustuu hoitosuhteeseen ja tarpeeseen. Lokitietoja valvotaan."],
+["Mikä on vuorokausilevon vähimmäispituus työaikalain mukaan?",["8 tuntia","11 tuntia","13 tuntia"],1,"Vuorokausilepo on vähintään 11 tuntia, viikkolepo 35 tuntia."],
+["Mihin potilas voi tehdä muistutuksen?",["Toimintayksikön johtajalle","Vain poliisille","Omalle lääkärilleen"],0,"Muistutus tehdään toimintayksikön johtajalle. Kantelu menee valvontaviranomaiselle."],
+["Havaitset lastensuojelun tarpeen. Mitä teet?",["Odotat, kunnes esihenkilö antaa luvan","Teet ilmoituksen viipymättä","Kerrot vain perheelle"],1,"Ilmoitusvelvollisuus on henkilökohtainen, eikä siihen tarvita esihenkilön lupaa."],
+["Mikä laki antaa sinulle oikeuden kieltäytyä vakavan vaaran työstä?",["Työturvallisuuslaki","Lääkelaki","Tartuntatautilaki"],0,"Työturvallisuuslain mukaan vakavaa vaaraa aiheuttavasta työstä saa kieltäytyä."],
+["Kuka varmistaa lähihoitajan lääkehoito-osaamisen ja myöntää luvat?",["Potilas","Työnantaja","Poliisi"],1,"Työnantaja vastaa osaamisen varmistamisesta ja lupien myöntämisestä lääkehoitosuunnitelman mukaan."],
+["Tarvitaanko potilaan hoitoon lähtökohtaisesti suostumus?",["Ei koskaan","Kyllä, potilaalla on itsemääräämisoikeus","Vain leikkauksissa"],1,"Potilaan asemasta ja oikeuksista annettu laki edellyttää suostumusta hoitoon."],
+["Mikä viranomainen rekisteröi lähihoitajan nimikesuojatuksi ammattihenkilöksi?",["Kela","Valvira","Verohallinto"],1,"Valvira ylläpitää ammattihenkilörekisteriä."],
+["Saako asiakkaan tietoja jakaa tavallisessa viestisovelluksessa?",["Kyllä, jos on kiire","Ei, ellei työnantaja ole hyväksynyt ja suojannut käyttöä","Kyllä, jos nimi jätetään pois"],1,"Tietosuojan vuoksi käytetään vain hyväksyttyjä, suojattuja kanavia."],
+["Mikä on lähihoitajan ammattioikeuden asema?",["Nimikesuojattu ammattihenkilö","Laillistettu ammattihenkilö","Luvaton avustaja"],0,"Lähihoitaja on nimikesuojattu, sairaanhoitaja laillistettu."],
+["Mikä rekisteri sisältää terveydenhuollon ammattihenkilöt?",["Terhikki","Omakanta","Vaikuttamo"],0,"Valvira ylläpitää Terhikkiä."],
+["Mikä rekisteri sisältää sosiaalihuollon ammattihenkilöt?",["Suosikki","Kanta-arkisto","Finlex"],0,"Suosikki on sosiaalihuollon ammattihenkilörekisteri."],
+["Kuka voi rajoittaa ammatinharjoittamisoikeutta?",["Valvira","Työtoveri","Potilasyhdistys"],0,"Valvira päättää rajoituksista."],
+["Voiko opiskelija tehdä hoitotehtäviä harjoittelussa?",["Kyllä, ohjatusti ja ohjaajan vastuulla","Ei koskaan","Kyllä, itsenäisesti ilman valvontaa"],0,"Harjoittelu tapahtuu ohjatusti."],
+["Voiko lähihoitaja määrätä lääkkeitä?",["Ei voi","Kyllä, aina","Kyllä, jos asiakas pyytää"],0,"Lääkkeen määrää lääkäri."],
+["Kuka tekee elvytyskieltopäätöksen?",["Hoitava lääkäri","Lähihoitaja","Omainen yksin"],0,"Päätös on lääkärin."],
+["Miten toimit, jos tehtävä ylittää osaamisesi?",["Kerron esihenkilölle ja pyydän perehdytystä","Teen silti","En kerro kenellekään"],0,"Työtä tehdään osaamisen mukaan."],
+["Mitä ammattitaidon ylläpito tarkoittaa?",["Täydennyskoulutusta ja ajan tasalla pysymistä","Vain tutkinnon suorittamista","Ei velvoita ketään"],0,"Velvollisuus kuuluu ammattihenkilölle."],
+["Kuka vastaa ammattihenkilön omasta toiminnasta?",["Myös ammattihenkilö itse","Vain työnantaja","Vain asiakas"],0,"Vastuu on myös omilla teoilla."],
+["Mikä on hoitotyön perusarvo?",["Ihmisarvon kunnioitus","Tehokkuus ensin","Oma etu"],0,"Ihmisarvo on eettinen perusta."],
+["Mikä on ETENE?",["Sosiaali- ja terveysalan eettinen neuvottelukunta","Ammattiliitto","Lääketehdas"],0,"ETENE käsittelee alan eettisiä kysymyksiä."],
+["Mikä perustuslain pykälä turvaa välttämättömän huolenpidon?",["19 §","3 §","99 §"],0,"PL 19 § turvaa perustoimeentulon ja huolenpidon."],
+["Mikä perustuslain pykälä suojaa yksityiselämää?",["10 §","1 §","60 §"],0,"PL 10 § suojaa yksityiselämää."],
+["Mitä tehdään, kun potilas kieltäytyy hoidosta?",["Hoidetaan yhteisymmärryksessä muulla hyväksyttävällä tavalla","Pakotetaan hoitoon","Hoito lopetetaan kokonaan"],0,"Potilaan tahtoa kunnioitetaan."],
+["Mikä on hoitotahto?",["Potilaan etukäteen ilmaisema tahto hoidostaan","Lääkärin määräys","Omaisen toive"],0,"Se ohjaa hoitoa, kun potilas ei itse pysty päättämään."],
+["Miten tieto annetaan potilaalle?",["Ymmärrettävällä tavalla","Vain lääketieteellisin termein","Ei lainkaan"],0,"Potilaan on ymmärrettävä tieto."],
+["Potilas ei osaa kieltä. Mitä tehdään?",["Järjestetään mahdollisuuksien mukaan tulkki","Käytetään lasta tulkkina","Hoito evätään"],0,"Lasta ei käytetä tulkkina."],
+["Kuka neuvoo potilaan oikeuksissa?",["Potilasasiamies","Pankkineuvoja","Rakennusvalvonta"],0,"Potilasasiamies neuvoo ja auttaa muistutuksessa."],
+["Kuka neuvoo sosiaalihuollon asiakkaan oikeuksissa?",["Sosiaaliasiamies","Kauppakamari","Tulli"],0,"Sosiaaliasiamies auttaa asiakasta."],
+["Mistä potilasvahinko korvataan?",["Potilasvakuutuksesta","Aina Kelasta","Hoitajan palkasta"],0,"Potilasvakuutuskeskus käsittelee korvaushakemukset."],
+["Saako kiireellistä hoitoa ilman oleskelulupaa?",["Kyllä","Ei","Vain suomalaiset"],0,"Kiireellinen hoito annetaan aina."],
+["Otetaanko alaikäisen mielipide huomioon?",["Kyllä, iän ja kehitystason mukaan","Ei koskaan","Vain yli 18-vuotiaan"],0,"Lapsen näkemys kuullaan."],
+["Mikä on edunvalvojan tehtävä?",["Hoitaa asioita henkilön puolesta, kun hän ei itse pysty","Antaa lääkkeet","Päättää aina hoitopaikan"],0,"Edunvalvonta koskee oikeudellisia ja taloudellisia asioita."],
+["Voiko omainen päättää täysi-ikäisen hoidosta?",["Ei automaattisesti","Aina","Vain naimisissa"],0,"Potilaan oma tahto ratkaisee ensisijaisesti."],
+["Kuka voi tehdä muistutuksen?",["Potilas tai hänen läheisensä","Vain lääkäri","Vain Valvira"],0,"Läheinenkin voi tehdä muistutuksen."],
+["Kuka on henkilötietojen rekisterinpitäjä?",["Taho, joka päättää käsittelyn tarkoituksesta ja keinoista","Rekisteröity","Tietokone"],0,"Rekisterinpitäjä vastaa käsittelystä."],
+["Minne tietosuojaloukkaus ilmoitetaan pääsääntöisesti 72 tunnissa?",["Tietosuojavaltuutetulle","Kelalle","Lehdistölle"],0,"Määräaika tulee GDPR:stä."],
+["Saako työkaverin potilastietoja katsoa uteliaisuudesta?",["Ei","Kyllä","Vain tauolla"],0,"Katselu vaatii hoitosuhteen."],
+["Mikä on Kanta?",["Valtakunnallinen sähköinen potilastietoarkisto","Ammattiliitto","Lääkeyhtiö"],0,"Kanta tallentaa potilastiedot."],
+["Missä kansalainen katsoo omia terveystietojaan?",["Omakanta","Finlex","Valvira"],0,"Omakanta on asiakkaan palvelu."],
+["Kuka valvoo henkilötietojen käsittelyä Suomessa?",["Tietosuojavaltuutettu","Tulli","Kuluttajaliitto"],0,"Tietosuojavaltuutetun toimisto valvoo."],
+["Milloin tietoja saa antaa poliisille?",["Suostumuksella tai lain nojalla","Aina pyydettäessä","Ei koskaan"],0,"Tarvitaan suostumus tai lain säännös."],
+["Saako omaisille kertoa potilaan tilasta?",["Vain potilaan suostumuksella","Aina","Kun omainen niin pyytää"],0,"Salassapito koskee myös omaisia."],
+["Mitä teet salasanallesi?",["Pidät sen henkilökohtaisena","Jaat kollegalle","Kirjoitat sen näytön reunaan"],0,"Tunnukset ovat henkilökohtaisia."],
+["Miksi lokitiedot tallennetaan?",["Tietojen katselun valvomiseksi","Palkanlaskentaan","Ruokatilauksiin"],0,"Lokista nähdään, kuka on katsonut tietoja."],
+["Saako potilastietoja kuvata omalla kännykällä?",["Ei, ellei työnantaja ole sallinut","Kyllä","Jos on kiire"],0,"Käytä vain hyväksyttyjä, suojattuja välineitä."],
+["Mikä tieto on GDPR:ssä erityisen arkaluonteista?",["Terveystieto","Sukunimi","Kotikaupunki"],0,"Terveystiedoille on tiukemmat säännöt."],
+["Mitä tarkastusoikeus tarkoittaa?",["Oikeutta saada tietää omat tietonsa","Oikeutta katsoa muiden tietoja","Oikeutta poistaa hoitomerkinnät"],0,"Potilas saa tiedot itsestään."],
+["Mitä viranomaisten asiakirjojen julkisuus tarkoittaa?",["Asiakirjat ovat lähtökohtaisesti julkisia","Kaikki on salaista","Vain lehdistölle"],0,"Terveystiedot ovat kuitenkin salassa pidettäviä."],
+["Kuka vastaa sote-palveluista vuodesta 2023?",["Hyvinvointialue","Seurakunta","Kela"],0,"Helsingissä vastaa kaupunki."],
+["Milloin kiireellinen sosiaalihuolto annetaan?",["Viipymättä","Kuukauden sisällä","Vuoden päästä"],0,"Kiireellinen apu annetaan heti."],
+["Kuka laatii asiakassuunnitelman?",["Työntekijä yhdessä asiakkaan kanssa","Vain työntekijä","Vain omainen"],0,"Asiakkaan osallisuus on keskeistä."],
+["Mitä palvelutarpeen arviointi on?",["Asiakkaan avun ja tuen tarpeen selvitys","Laskutus","Tyytyväisyyskysely"],0,"Arviointi ohjaa palveluja."],
+["Mitä omaishoidon tuki on?",["Palvelukokonaisuus omaishoitajalle ja hoidettavalle","Eläke","Vakuutus"],0,"Siihen kuuluu hoitopalkkio, vapaat ja palvelut."],
+["Minne iäkkään avuntarpeesta ilmoitetaan?",["Palveluista vastaavalle taholle","Naapurille","Lehdelle"],0,"Ilmoitusvelvollisuus on vanhuspalvelulaissa."],
+["Mikä on vanhuspalvelulain tavoite?",["Tukea iäkkään toimintakykyä","Rajoittaa palveluita","Poistaa kotihoito"],0,"Laki tukee toimintakykyä ja hyvinvointia."],
+["Mitä kotihoito on?",["Kotiin annettavaa hoivaa ja tukea","Vuodeosastohoitoa","Päiväkotitoimintaa"],0,"Palvelu annetaan asiakkaan kotona."],
+["Mitä tahdosta riippumaton hoito vaatii?",["Lain edellytykset ja lääkärin arvion","Omaisen pyynnön","Hoitajan päätöksen"],0,"Se on tarkasti rajattu poikkeus."],
+["Millainen rajoitustoimenpiteen tulee olla?",["Välttämätön ja oikeasuhtainen, viimeinen keino","Rutiini","Rangaistus"],0,"Rajoitus ei ole koskaan rangaistus."],
+["Mitä päihdehuoltolaki koskee?",["Päihdeongelmaisten palveluja","Alkoholin myyntiä","Verotusta"],0,"Laki turvaa päihdehuollon palvelut."],
+["Minne lastensuojeluilmoitus tehdään?",["Lastensuojeluun","Naapurille","Koululle"],0,"Ilmoitus menee lastensuojeluviranomaiselle."],
+["Syrjäyttääkö lastensuojeluilmoitus salassapidon?",["Kyllä","Ei koskaan","Vain yksityisellä"],0,"Ilmoitus tehdään salassapidon estämättä."],
+["Mitä yhdenvertaisuuslaki edellyttää vammaisen kohdalla?",["Kohtuullisia mukautuksia","Ei mitään","Vain sairaalahoitoa"],0,"Mukautukset tukevat yhdenvertaisuutta."],
+["Mikä on vammaispalvelulain perusajatus?",["Yksilöllinen tarve ja osallisuus","Ikäraja","Samat palvelut kaikille"],0,"Palvelut mitoitetaan tarpeen mukaan."],
+["Mitä neuvonta sosiaalihuollossa on?",["Oikeuksista ja palveluista kertomista","Rahan jakamista","Lomaan ohjaamista"],0,"Neuvonta kuuluu sosiaalihuoltolakiin."],
+["Mitkä ovat lääkehoidon viisi oikeaa?",["Potilas, lääke, annos, antotapa, aika","Hoitaja, vuoro, paikka, sää, hinta","Vain annos"],0,"Tarkista ne ennen lääkkeen antoa."],
+["Miten huumausaineet säilytetään?",["Lukitussa tilassa, käyttö kirjataan","Hoitajan taskussa","Aulassa"],0,"Käyttö dokumentoidaan tarkasti."],
+["Kuka hyväksyy yksikön lääkehoitosuunnitelman?",["Toimintayksikön johto","Potilas","Naapuriyksikkö"],0,"Johto vastaa suunnitelmasta."],
+["Mitä teet lääkepoikkeamalle?",["Ilmoitat ja kirjaat, esim. HaiPro","Salaat","Odotat"],0,"Poikkeamista opitaan."],
+["Mitä potilasturvallisuus edellyttää?",["Oppimista poikkeamista ilman syyllistämistä","Poikkeamien piilottamista","Pelkkää nopeutta"],0,"Avoin ilmoituskulttuuri parantaa turvallisuutta."],
+["Mihin hoidon tulee perustua?",["Näyttöön ja hyviin käytäntöihin","Mielipiteeseen","Vain perinteeseen"],0,"Terveydenhuoltolaki edellyttää näyttöä."],
+["Kuka saa kiireellistä hoitoa?",["Jokainen asuinpaikasta riippumatta","Vain kuntalaiset","Vain työikäiset"],0,"Kiireellinen hoito on kaikille."],
+["Mitä hoitoasiakirjoihin kirjataan?",["Hoidon kannalta tarpeelliset tiedot","Kaikki juorut","Vain vuoronimet"],0,"Kirjataan hoidon suunnittelun ja seurannan tarpeet."],
+["Millainen kirjauksen tulee olla?",["Asiallinen ja totuudenmukainen","Mielipidepitoinen","Salattu"],0,"Kirjaus on ammattimaista."],
+["Lääkemääräys on epäselvä. Mitä teet?",["Varmistat lääkäriltä","Arvaat","Jätät kirjaamatta"],0,"Epäselvä määräys varmistetaan aina."],
+["Kuka torjuu infektioita työpaikalla?",["Kaikki työntekijät ohjeiden mukaan","Vain siivooja","Vain potilas"],0,"Käsihygienia kuuluu kaikille."],
+["Kenellä on tartuntatautiepäilyn ilmoitusvelvollisuus?",["Lääkärillä ja laboratoriolla","Naapurilla","Kuljettajalla"],0,"Ilmoitus tehdään tartuntatautirekisteriin."],
+["Kuinka pitkä koeaika voi enintään olla?",["Kuusi kuukautta","Vuosi","Kolme viikkoa"],0,"Koeaika on enintään kuusi kuukautta."],
+["Mikä on pääsääntöinen säännöllinen työaika?",["8 tuntia päivässä ja 40 viikossa","12 tuntia päivässä","Ei rajaa"],0,"Vuorotyössä käytetään tasoittumista."],
+["Mikä aika on yöaikaa työaikalaissa?",["Klo 23–6","Klo 20–4","Klo 0–5"],0,"Yötyö on 23–6."],
+["Paljonko vuosilomaa kertyy kuukaudessa alle vuoden työsuhteessa?",["2 arkipäivää","5 arkipäivää","0,5 arkipäivää"],0,"Vuoden jälkeen 2,5 arkipäivää."],
+["Mitä työnantajan on järjestettävä?",["Työterveyshuolto","Asunto","Auto"],0,"Työterveyshuolto on pakollista."],
+["Mikä vakuutus työnantajalla on oltava?",["Lakisääteinen tapaturmavakuutus","Matkavakuutus","Autovakuutus"],0,"Se korvaa työtapaturmat."],
+["Mitä teet väkivallan uhatessa?",["Poistut vaaran luota ja ilmoitat","Jäät paikalle","Vaikenet"],0,"Turvallisuus ensin, ilmoitus esihenkilölle."],
+["Kenelle ilmoitat työsuojeluepäkohdasta?",["Työsuojeluvaltuutetulle","Kauppiaalle","Kuljettajalle"],0,"Valtuutettu edustaa työntekijöitä."],
+["Mitä työtodistus on?",["Todistus työsuhteen kestosta ja tehtävistä","Palkkakuitti","Verokortti"],0,"Sen saa pyynnöstä."],
+["Mikä on työehtosopimus?",["Alan vähimmäisehdoista sopiva sopimus","Henkilökohtainen sopimus","Laki"],0,"Sopivat työnantaja- ja työntekijäliitot."],
+["Pitääkö lainvastaista määräystä noudattaa?",["Ei","Kyllä","Vain yöllä"],0,"Lainvastaista käskyä ei tarvitse totella."],
+["Mikä on yhdenvertaisuuslain periaate?",["Syrjinnän kielto","Palkka sukupuolen mukaan","Ei sovelleta työssä"],0,"Syrjintä on kiellettyä."],
+["Mitä sairausloma edellyttää?",["Ilmoituksen työnantajalle ja sovitun todistuksen","Ei mitään","Vaikenemista"],0,"Ilmoita poissaolosta heti."],
+["Kuinka pitkä on vähimmäisviikkolepo?",["35 tuntia","11 tuntia","5 tuntia"],0,"Viikkolepo on vähintään 35 tuntia."],
+["Mitä omavalvonta on?",["Palveluntuottajan oma laadunvalvonta","Poliisin tarkastus","Asiakkaan arvio"],0,"Siihen kuuluu omavalvontasuunnitelma."],
+["Kuka valvoo palveluja alueellisesti?",["Aluehallintovirasto","Pankki","Kela"],0,"AVI valvoo alueellaan."],
+["Mikä on Valviran rooli?",["Valvoo ja ohjaa valtakunnallisesti","Hoitaa potilaita","Maksaa palkat"],0,"Valvira on valvontaviranomainen."],
+["Mikä on kantelu?",["Pyyntö arvioida toimintaa valvontaviranomaiselta","Palkkaneuvottelu","Lääkemääräys"],0,"Kantelu tehdään viranomaiselle."],
+["Mitä epäkohdan ilmoittaminen tarkoittaa?",["Havaitun puutteen ilmoitusta","Kiusaamista","Lomahakemusta"],0,"Ilmoitus tehdään esihenkilölle."],
+["Saako epäkohdan ilmoittajaa kohdella huonosti?",["Ei, ilmoittajaa suojataan","Kyllä","Vain koeajalla"],0,"Ilmoittajan suoja on laissa."],
+["Mikä on avunannon laiminlyönti?",["Avun antamatta jättäminen vaarassa olevalle","Lainanotto","Lomalle jääminen"],0,"Se on rikoslaissa säädetty rikos."],
+["Mikä rikos salassapidon rikkominen voi olla?",["Salassapitorikos","Liikennerikos","Ei rikos"],0,"Siitä voi seurata rikosvastuu."]
+];
+const AR=["Kaikki",...new Set(LAWS.map(l=>l.a))];
+let cat="Kaikki",qi=0,sc=0,done=false,QZ=[];
+function draw(){QZ=[...QB].sort(()=>Math.random()-.5).slice(0,10).map(q=>{const o=q[1].map((t,i)=>[t,i]).sort(()=>Math.random()-.5);return [q[0],o.map(x=>x[0]),o.findIndex(x=>x[1]==q[2]),q[3]]})}
+draw();
+const $=id=>document.getElementById(id);
+function tab(n){$("v1").hidden=n!=1;$("v2").hidden=n!=2;$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":"";if(n==2&&qi==0&&!done)quiz()}
+function renderChips(){$("chips").innerHTML=AR.map(a=>`<button class="chip ${a==cat?"on":""}" onclick="setCat('${a}')">${a}</button>`).join("")}
+function setCat(a){cat=a;renderChips();renderLaws()}
+function renderLaws(){const t=$("q").value.toLowerCase();$("laws").innerHTML=LAWS.filter(l=>(cat=="Kaikki"||l.a==cat)&&(l.n+l.s+l.k).toLowerCase().includes(t)).map(l=>`<details class="law"><summary>${l.n}<span class="tag">${l.a}</span></summary><div class="body"><p>${l.s}</p><div class="key"><b>Muista:</b> ${l.k}</div></div></details>`).join("")||"<p>Ei hakutuloksia.</p>"}
+function quiz(){
+if(qi>=QZ.length){$("v2").innerHTML=`<div class="card"><p>Tulos</p><div class="big">${sc} / ${QZ.length}</div><p>${sc>=8?"Erinomaista! Hallitset perusteet.":sc>=5?"Hyvä alku. Kertaa vielä Lait-välilehti.":"Kertaa Lait-välilehti ja yritä uudelleen."}</p><button class="cta" onclick="qi=0;sc=0;done=false;draw();quiz()">Uusi testi (10 uutta kysymystä)</button></div>`;done=true;return}
+const q=QZ[qi];
+$("v2").innerHTML=`<div class="bar"><i style="width:${qi/QZ.length*100}%"></i></div><div class="card"><p><b>Kysymys ${qi+1}/${QZ.length}</b></p><p>${q[0]}</p>${q[1].map((o,i)=>`<button class="opt" onclick="ans(${i})">${o}</button>`).join("")}<div id="fb"></div></div>`}
+function ans(i){
+const q=QZ[qi],b=document.querySelectorAll(".opt");
+if(b[0].disabled)return;
+b.forEach((x,j)=>{x.disabled=true;if(j==q[2])x.classList.add("ok");else if(j==i)x.classList.add("bad")});
+if(i==q[2])sc++;
+$("fb").innerHTML=`<div class="fb"><b>${i==q[2]?"Oikein!":"Ei aivan."}</b> ${q[3]}</div><button class="cta" onclick="qi++;quiz()">${qi==QZ.length-1?"Näytä tulos":"Seuraava"}</button>`}
+renderChips();renderLaws();
+</script>
+</body>
+</html>
